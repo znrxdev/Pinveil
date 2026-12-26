@@ -1,0 +1,101 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="{DynamicResource PinveilFont}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Window.opalDialog">
+    <Setter Property="Foreground" Value="{DynamicResource OpalText}"/>
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="Border.opalCard">
+    <Setter Property="Background" Value="{DynamicResource OpalPanel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource OpalStroke}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource OpalCardRadius}"/>
+    <Setter Property="Padding" Value="{DynamicResource OpalCardInset}"/>
+  </Style>
+  <Style Selector="Button.opal">
+    <Setter Property="Theme" Value="{DynamicResource OpalButton}"/>
+  </Style>
+  <Style Selector="Button.opal PathIcon">
+    <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}"/>
+  </Style>
+  <!-- Las capas permiten transiciones de opacidad sin volver a medir el botón. Instant omite las transiciones. -->
+  <Style Selector="Window.animated Button.opal /template/ Border#HoverLayer, Window.animated Button.opal /template/ Border#PressLayer, Window.animated Button.opal /template/ Border#SelectionLayer">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.115"/>
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.opalDialog ComboBox">
+    <Setter Property="Background" Value="#60131824"/>
+    <Setter Property="BorderBrush" Value="#657687A5"/>
+    <Setter Property="Foreground" Value="{DynamicResource OpalText}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource OpalControlHeight}"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource OpalButtonRadius}"/>
+  </Style>
+  <Style Selector="Window.opalDialog ComboBox:focus-visible /template/ Border#HighlightBackground">
+    <Setter Property="Background" Value="#223043"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource OpalFocus}"/>
+  </Style>
+  <Style Selector="Window.opalDialog ComboBox:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="#29364A"/>
+  </Style>
+  <Style Selector="Window.opalDialog ComboBox:pressed /template/ Border#Background">
+    <Setter Property="Background" Value="#151D2B"/>
+  </Style>
+  <Style Selector="Window.opalDialog CheckBox">
+    <Setter Property="MinHeight" Value="{DynamicResource OpalControlHeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource OpalText}"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="Button.paper">
+    <Setter Property="Background" Value="#180D151C" />
+    <Setter Property="Foreground" Value="#293A36" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="9,5" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.paper:disabled">
+    <Setter Property="Opacity" Value="0.65" />
+  </Style>
+  <Style Selector="Button.paper:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="#5B6860" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.swatch">
+    <Setter Property="Width" Value="23" />
+    <Setter Property="Height" Value="23" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="#44525A56" />
+  </Style>
+  <Style Selector="TextBox.paper">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="#25332F" />
+    <Setter Property="CaretBrush" Value="#25332F" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4,6" />
+    <Setter Property="SelectionBrush" Value="#50728272" />
+  </Style>
+  <Style Selector="TextBox.paper:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="#5542534A" />
+    <Setter Property="Background" Value="#10000000" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBox.task.completed:not(:focus)">
+    <Setter Property="Foreground" Value="Transparent" />
+  </Style>
+  <Style Selector="Grid.taskEditor:focus-within > TextBlock">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+</Styles>

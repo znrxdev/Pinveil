@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Pinveil.ViewModels"
+        xmlns:app="using:Pinveil"
+        xmlns:views="using:Pinveil.Views"
+        x:Class="Pinveil.Views.BoardWindow" x:DataType="vm:BoardViewModel"
+        Title="Pinveil" Icon="/Assets/pinveil.ico"
+        SystemDecorations="None" ShowInTaskbar="True" CanResize="False" Topmost="True"
+        TransparencyLevelHint="Transparent" Background="Transparent">
+  <Border x:Name="Scrim">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="28,22">
+      <Border Background="{StaticResource OpalBar}" BorderBrush="{StaticResource OpalStroke}" BorderThickness="1"
+              CornerRadius="{StaticResource OpalBarRadius}" BoxShadow="0 8 26 #46090B15">
+        <Panel>
+        <Border Background="{StaticResource OpalBarGlow}" CornerRadius="{StaticResource OpalBarRadius}"
+                IsHitTestVisible="False"/>
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="8" Margin="20,12">
+          <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
+            <Border Width="44" Height="44" CornerRadius="12" Background="#2944A098"
+                    BorderBrush="#537CACA4" BorderThickness="1">
+              <Image Source="/Assets/pinveil.png" Width="37" Height="37"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Pinveil" FontWeight="SemiBold" FontSize="22" Foreground="{StaticResource OpalText}"/>
+              <TextBlock x:Name="Tagline" Text="Your thoughts, one shortcut away." FontSize="11" Foreground="{StaticResource OpalMuted}"/>
+            </StackPanel>
+          </StackPanel>
+          <Border x:Name="HeaderNavigation" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Padding="3" Background="#4D0A101C" BorderBrush="{StaticResource OpalStroke}" BorderThickness="1" CornerRadius="12">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button x:Name="BoardSection" Classes="opal nav" Classes.selected="{Binding !ShowHidden}" Content="{Binding VisibleLabel}" Command="{Binding VisibleCommand}"/>
+              <Button x:Name="HiddenSection" Classes="opal nav" Classes.selected="{Binding ShowHidden}" Content="{Binding HiddenLabel}" Command="{Binding HiddenCommand}"/>
+            </StackPanel>
+          </Border>
+          <StackPanel x:Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right">
+            <Button Classes="opal primary" Command="{Binding NewTextCommand}" AutomationProperties.Name="New note">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconPlus}" Width="15" Height="15"/>
+                <TextBlock Text="Note"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="opal" Command="{Binding NewTasksCommand}" AutomationProperties.Name="New checklist">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconPlus}" Width="15" Height="15"/>
+                <TextBlock Text="Checklist"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="opal iconOnly" Click="SettingsClicked" ToolTip.Tip="Settings" AutomationProperties.Name="Settings">
+              <PathIcon Data="{StaticResource IconSettings}" Width="16" Height="16"/>
+            </Button>
+            <Button Classes="opal iconOnly" Click="HideClicked" ToolTip.Tip="Hide board (Esc)" AutomationProperties.Name="Hide board">
+              <PathIcon Data="{StaticResource IconClose}" Width="16" Height="16"/>
+            </Button>
+          </StackPanel>
+        </Grid>
+        </Panel>
+      </Border>
+      <StackPanel Grid.Row="1" Margin="4,21,4,13" Spacing="7">
+        <TextBlock Text="{Binding BoardLabel}" FontSize="25" FontWeight="SemiBold" Foreground="#F3F4EF"/>
+        <Border IsVisible="{Binding HasMessage}" Background="#693A31" CornerRadius="8" Padding="12,8">
+          <TextBlock Text="{Binding Message}" Foreground="#FFF1E6" TextWrapping="Wrap"/>
+        </Border>
+      </StackPanel>
+      <ScrollViewer Grid.Row="2" x:Name="NotesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="NotesItems" HorizontalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NoteViewModel">
+              <views:NoteCard Margin="9"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <StackPanel x:Name="EmptyBoard" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="370">
+        <Border Width="82" Height="82" Background="#263B453D" CornerRadius="22" HorizontalAlignment="Center">
+          <Image Source="/Assets/pinveil.png" Width="58" Height="58"/>
+        </Border>
+        <TextBlock Text="{Binding EmptyHeading}" FontSize="25" FontWeight="SemiBold" TextAlignment="Center"/>
+        <TextBlock Text="{Binding EmptyDetail}" Foreground="#D1DDD3" TextWrapping="Wrap" TextAlignment="Center"/>
+      </StackPanel>
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="4,16,4,0">
+        <TextBlock Text="{x:Static app:App.VersionLabel}" Foreground="#B3C0B7" FontSize="10" LetterSpacing="1.4"/>
+        <TextBlock Grid.Column="1" Foreground="#D1DDD3" FontSize="12">
+          <Run Text="{Binding ShortcutLabel}"/><Run Text="  or  Esc  to tuck away"/>
+        </TextBlock>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

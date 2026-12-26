@@ -1,0 +1,183 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:views="using:Pinveil.Views">
+  <FontFamily x:Key="PinveilFont">Segoe UI</FontFamily>
+  <Color x:Key="OpalCaptionColor">#191C27</Color>
+  <Color x:Key="OpalTextColor">#F0F1F6</Color>
+  <SolidColorBrush x:Key="OpalText" Color="{StaticResource OpalTextColor}"/>
+  <SolidColorBrush x:Key="OpalMuted" Color="#B8BECB"/>
+  <SolidColorBrush x:Key="OpalStroke" Color="#53617288"/>
+  <SolidColorBrush x:Key="OpalFocus" Color="#C3D5FC"/>
+  <SolidColorBrush x:Key="PaperInk" Color="#283731"/>
+  <SolidColorBrush x:Key="PaperFocus" Color="#386356"/>
+  <CornerRadius x:Key="OpalButtonRadius">9</CornerRadius>
+  <CornerRadius x:Key="OpalCardRadius">13</CornerRadius>
+  <CornerRadius x:Key="OpalBarRadius">18</CornerRadius>
+  <CornerRadius x:Key="OpalDialogRadius">16</CornerRadius>
+  <Thickness x:Key="OpalShadowInset">20</Thickness>
+  <Thickness x:Key="OpalDialogInset">26</Thickness>
+  <Thickness x:Key="OpalCardInset">16,14</Thickness>
+  <x:Double x:Key="OpalControlHeight">36</x:Double>
+  <x:Double x:Key="OpalActionSize">32</x:Double>
+
+  <LinearGradientBrush x:Key="OpalDialogBase" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="{StaticResource OpalCaptionColor}" Offset="0"/>
+    <GradientStop Color="#10131B" Offset="0.74"/>
+    <GradientStop Color="#131923" Offset="1"/>
+  </LinearGradientBrush>
+  <RadialGradientBrush x:Key="OpalDialogGlow" Center="86%,12%" GradientOrigin="86%,12%" RadiusX="78%" RadiusY="57%">
+    <GradientStop Color="#308F8EC0" Offset="0"/>
+    <GradientStop Color="#137A8BAC" Offset="0.57"/>
+    <GradientStop Color="#007A8BAC" Offset="1"/>
+  </RadialGradientBrush>
+  <LinearGradientBrush x:Key="OpalPanel" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#4D919AB6" Offset="0"/>
+    <GradientStop Color="#3772819F" Offset="0.57"/>
+    <GradientStop Color="#2D607991" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="OpalBar" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#F52B3342" Offset="0"/>
+    <GradientStop Color="#F51B1F2B" Offset="0.53"/>
+    <GradientStop Color="#F5243037" Offset="1"/>
+  </LinearGradientBrush>
+  <RadialGradientBrush x:Key="OpalBarGlow" Center="14%,0%" GradientOrigin="14%,0%" RadiusX="43%" RadiusY="165%">
+    <GradientStop Color="#3C9F9CC6" Offset="0"/>
+    <GradientStop Color="#009F9CC6" Offset="1"/>
+  </RadialGradientBrush>
+  <LinearGradientBrush x:Key="OpalPrimary" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Color="#D9E5FB" Offset="0"/>
+    <GradientStop Color="#CEE8DB" Offset="1"/>
+  </LinearGradientBrush>
+
+  <!-- Geometrías originales de 24 unidades. PathIcon conserva sus proporciones a cualquier DPI. -->
+  <StreamGeometry x:Key="IconPlus">M11 5H13V11H19V13H13V19H11V13H5V11H11Z</StreamGeometry>
+  <StreamGeometry x:Key="IconMinus">M4 10.8H20V13.2H4Z</StreamGeometry>
+  <StreamGeometry x:Key="IconClose">M5 6.4L6.4 5L12 10.6L17.6 5L19 6.4L13.4 12L19 17.6L17.6 19L12 13.4L6.4 19L5 17.6L10.6 12Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSettings">F0 M10 2H14L14.7 5.1L16.6 6.2L19.7 5.2L21.7 8.7L19.4 10.8V13.2L21.7 15.3L19.7 18.8L16.6 17.8L14.7 18.9L14 22H10L9.3 18.9L7.4 17.8L4.3 18.8L2.3 15.3L4.6 13.2V10.8L2.3 8.7L4.3 5.2L7.4 6.2L9.3 5.1Z M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSave">F0 M4 3H16L21 8V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 4 3Z M5 5V19H19V9L15 5Z M7 5H16V10H7Z M9 5V8H14V5Z M7 13H17V19H7Z M9 15V19H15V15Z</StreamGeometry>
+  <StreamGeometry x:Key="IconEye">F0 M12 5C17 5 20.3 8.1 22 12C20.3 15.9 17 19 12 19C7 19 3.7 15.9 2 12C3.7 8.1 7 5 12 5Z M12 7C8.4 7 5.8 9.1 4.2 12C5.8 14.9 8.4 17 12 17C15.6 17 18.2 14.9 19.8 12C18.2 9.1 15.6 7 12 7Z M12 8.8A3.2 3.2 0 1 0 12 15.2A3.2 3.2 0 1 0 12 8.8Z M12 10.6A1.4 1.4 0 1 0 12 13.4A1.4 1.4 0 1 0 12 10.6Z</StreamGeometry>
+  <StreamGeometry x:Key="IconEyeOff">F1 M12 5C17 5 20.3 8.1 22 12C21.3 13.6 20.3 15 19.2 16.1L17.8 14.7C18.5 14 19.2 13.1 19.8 12C18.2 9.1 15.6 7 12 7C10.9 7 9.9 7.2 9 7.6L7.5 6.1C8.9 5.4 10.4 5 12 5Z M4.8 7.9L6.2 9.3C5.5 10 4.8 10.9 4.2 12C5.8 14.9 8.4 17 12 17C13.1 17 14.1 16.8 15 16.4L16.5 17.9C15.1 18.6 13.6 19 12 19C7 19 3.7 15.9 2 12C2.7 10.4 3.7 9 4.8 7.9Z M3 4.4L4.4 3L21 19.6L19.6 21Z</StreamGeometry>
+  <StreamGeometry x:Key="IconTrash">F1 M3 6H8L9 3H15L16 6H21V8H3Z M10.5 5L10.2 6H13.8L13.5 5Z M5 9H7L8 19H16L17 9H19L18 19.2Q17.8 21 16 21H8Q6.2 21 6 19.2Z M9 10H11V17H9Z M13 10H15V17H13Z</StreamGeometry>
+  <StreamGeometry x:Key="IconWarning">F0 M10.7 4Q12 1.7 13.3 4L22 19Q23 21 20.8 21H3.2Q1 21 2 19Z M11 8H13V14H11Z M11 16H13V18H11Z</StreamGeometry>
+  <!-- Marca de GitHub Primer Octicons. Licencia en Assets/OCTICONS-LICENSE.txt. -->
+  <StreamGeometry x:Key="GitHubMark">M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656</StreamGeometry>
+
+  <!-- Solo se personaliza la presentación. Button conserva el comando, el teclado y su AutomationPeer. -->
+  <ControlTheme x:Key="OpalButton" TargetType="Button">
+    <Setter Property="Background" Value="#566D7F97"/>
+    <Setter Property="Foreground" Value="{StaticResource OpalText}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource OpalStroke}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{StaticResource OpalButtonRadius}"/>
+    <Setter Property="MinHeight" Value="{StaticResource OpalControlHeight}"/>
+    <Setter Property="Padding" Value="13,0"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FocusAdorner" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+          <Panel>
+            <Border x:Name="SelectionLayer" CornerRadius="{TemplateBinding CornerRadius}"
+                    Background="{StaticResource OpalPrimary}" Opacity="0" IsHitTestVisible="False"/>
+            <Border x:Name="HoverLayer" CornerRadius="{TemplateBinding CornerRadius}"
+                    Background="#26E9F0FF" Opacity="0" IsHitTestVisible="False"/>
+            <Border x:Name="PressLayer" CornerRadius="{TemplateBinding CornerRadius}"
+                    Background="#33080E1A" Opacity="0" IsHitTestVisible="False"/>
+            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}"
+                              Padding="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ Border#HoverLayer"><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="^:pressed /template/ Border#PressLayer"><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="^:focus-visible /template/ Border#Chrome"><Setter Property="BorderBrush" Value="{StaticResource OpalFocus}"/></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45"/></Style>
+    <Style Selector="^.primary">
+      <Setter Property="Background" Value="{StaticResource OpalPrimary}"/>
+      <Setter Property="Foreground" Value="#1D2934"/>
+      <Setter Property="BorderBrush" Value="#70EEF4FF"/>
+    </Style>
+    <Style Selector="^.nav">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource OpalMuted}"/>
+    </Style>
+    <Style Selector="^.nav.selected"><Setter Property="Foreground" Value="#1D2934"/></Style>
+    <Style Selector="^.nav.selected /template/ Border#SelectionLayer"><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="^.danger">
+      <Setter Property="Background" Value="#733A49"/>
+      <Setter Property="BorderBrush" Value="#C17B8A"/>
+      <Setter Property="Foreground" Value="#FFF2F4"/>
+    </Style>
+    <Style Selector="^.iconOnly">
+      <Setter Property="Width" Value="{StaticResource OpalControlHeight}"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="^.noteAction">
+      <Setter Property="MinHeight" Value="{StaticResource OpalActionSize}"/>
+      <Setter Property="Width" Value="{StaticResource OpalActionSize}"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="#14283C33"/>
+      <Setter Property="BorderBrush" Value="#29283C33"/>
+      <Setter Property="Foreground" Value="{StaticResource PaperInk}"/>
+    </Style>
+    <Style Selector="^.noteAction /template/ Border#HoverLayer"><Setter Property="Background" Value="#22283C33"/></Style>
+    <Style Selector="^.noteAction:focus-visible /template/ Border#Chrome"><Setter Property="BorderBrush" Value="{StaticResource PaperFocus}"/></Style>
+    <Style Selector="^.noteAction.saveAction">
+      <Setter Property="Background" Value="#285046"/>
+      <Setter Property="BorderBrush" Value="#285046"/>
+      <Setter Property="Foreground" Value="#F0FAEC"/>
+    </Style>
+    <Style Selector="^.noteAction.saveAction /template/ Border#HoverLayer"><Setter Property="Background" Value="#36DBF3E9"/></Style>
+    <Style Selector="^.noteAction.saveAction:disabled">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="#665B6860"/>
+      <Setter Property="Foreground" Value="#45564F"/>
+      <Setter Property="Opacity" Value="0.65"/>
+    </Style>
+    <Style Selector="^.noteAction.deleteAction:pointerover"><Setter Property="Foreground" Value="#873C48"/></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type views:DialogChrome}" TargetType="views:DialogChrome">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!-- La sombra vive en el margen transparente. Cada superficie dibuja
+             el mismo radio y evita rellenar las esquinas de la ventana. -->
+        <Panel Margin="{StaticResource OpalShadowInset}">
+          <Border CornerRadius="{StaticResource OpalDialogRadius}" Background="{StaticResource OpalDialogBase}"
+                  BoxShadow="0 6 14 0 #B0080B14"/>
+          <Border CornerRadius="{StaticResource OpalDialogRadius}" Background="{StaticResource OpalDialogGlow}"
+                  IsHitTestVisible="False"/>
+          <Border CornerRadius="{StaticResource OpalDialogRadius}" BorderBrush="#6575849D"
+                  BorderThickness="1">
+            <Grid RowDefinitions="43,*">
+              <Grid ColumnDefinitions="*,Auto" Margin="9,5,9,0">
+                <Border x:Name="PART_TitleBar" Background="Transparent">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="7,0" Spacing="8">
+                    <Image Source="avares://Pinveil/Assets/pinveil.png" Width="20" Height="20"/>
+                    <TextBlock Text="{Binding $parent[Window].Title}" FontSize="12" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Foreground="{StaticResource OpalMuted}"/>
+                  </StackPanel>
+                </Border>
+                <Button x:Name="PART_CloseButton" Grid.Column="1" Classes="opal iconOnly"
+                        Background="Transparent" BorderBrush="Transparent"
+                        AutomationProperties.Name="Close dialog" ToolTip.Tip="Close dialog">
+                  <PathIcon Data="{StaticResource IconClose}" Width="14" Height="14"/>
+                </Button>
+              </Grid>
+              <Border BorderBrush="{StaticResource OpalStroke}" BorderThickness="0,1,0,0"
+                      Margin="15,0" VerticalAlignment="Bottom" IsHitTestVisible="False"/>
+              <ContentPresenter Grid.Row="1" Margin="0,0,0,2" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"/>
+            </Grid>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

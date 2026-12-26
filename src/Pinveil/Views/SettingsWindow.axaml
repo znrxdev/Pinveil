@@ -1,0 +1,87 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Pinveil.ViewModels" xmlns:app="using:Pinveil" xmlns:views="using:Pinveil.Views"
+        x:Class="Pinveil.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel" Title="Pinveil · Settings" Icon="/Assets/pinveil.ico"
+        Classes="opalDialog" Width="520" SizeToContent="Height" CanResize="False" CanMinimize="False"
+        ShowInTaskbar="False" SystemDecorations="None" TransparencyLevelHint="Transparent"
+        WindowStartupLocation="CenterOwner" Topmost="True">
+  <Window.Resources>
+    <!-- Fluent usa esta altura también para centrar el glifo de cada casilla. -->
+    <x:Double x:Key="CheckBoxMinHeight">36</x:Double>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#BBD4E5"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#D7E9F4"/>
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#94B5CB"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#21303B"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#21303B"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#21303B"/>
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#1D2736"/>
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#54657F"/>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#364760"/>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPressed" Color="#151D2B"/>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#2F4259"/>
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#475E76"/>
+  </Window.Resources>
+  <views:DialogChrome>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="{StaticResource OpalDialogInset}" Spacing="16">
+        <TextBlock Text="Preferences" FontSize="28" FontWeight="SemiBold"/>
+
+        <Border Classes="opalCard">
+          <StackPanel Spacing="11">
+            <TextBlock Text="Global shortcut" FontWeight="SemiBold" FontSize="16"/>
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16">
+              <CheckBox Content="Ctrl" IsChecked="{Binding Control, Mode=TwoWay}"/>
+              <CheckBox Grid.Column="1" Content="Shift" IsChecked="{Binding Shift, Mode=TwoWay}"/>
+              <CheckBox Grid.Column="2" Content="Alt" IsChecked="{Binding Alt, Mode=TwoWay}"/>
+              <CheckBox Grid.Column="3" Content="Win" IsChecked="{Binding Windows, Mode=TwoWay}"/>
+              <ComboBox Grid.Column="4" ItemsSource="{Binding Keys}" SelectedItem="{Binding Key, Mode=TwoWay}"
+                        MinWidth="72" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                        AutomationProperties.Name="Shortcut key"/>
+            </Grid>
+            <TextBlock Text="Use a modifier and a letter, number, or function key." TextWrapping="Wrap"
+                       FontSize="12" Foreground="{StaticResource OpalMuted}"/>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="opalCard">
+          <StackPanel Spacing="5">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <TextBlock Text="Animation mode" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <ComboBox Grid.Column="1" ItemsSource="{Binding AnimationModes}"
+                        SelectedItem="{Binding AnimationMode, Mode=TwoWay}" MinWidth="128"
+                        VerticalContentAlignment="Center" AutomationProperties.Name="Animation mode"/>
+            </Grid>
+            <CheckBox Content="Enable special animations" IsChecked="{Binding SpecialAnimations, Mode=TwoWay}"/>
+            <StackPanel Spacing="2" Margin="0,5,0,3">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Background transparency" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding BackgroundTransparency, StringFormat='{}{0:0}%'}"
+                           Foreground="{StaticResource OpalMuted}"/>
+              </Grid>
+              <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                      Value="{Binding BackgroundTransparency, Mode=TwoWay}"
+                      AutomationProperties.Name="Background transparency"/>
+            </StackPanel>
+            <CheckBox Content="Start with Windows" IsChecked="{Binding StartWithWindows, Mode=TwoWay}"/>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="opalCard" IsVisible="{Binding HasError}">
+          <TextBlock Text="{Binding Error}" Foreground="#FAC7CD" TextWrapping="Wrap"/>
+        </Border>
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Text="{x:Static app:App.VersionLabel}" FontSize="12" Foreground="{StaticResource OpalMuted}"
+                     VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Classes="opal" Click="OpenRepository" AutomationProperties.Name="Open GitHub repository">
+            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+              <PathIcon Data="{StaticResource GitHubMark}" Width="16" Height="16"/>
+              <TextBlock Text="GitHub"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Classes="opal" Content="Cancel" IsCancel="True" Click="CancelClicked"/>
+          <Button Grid.Column="4" Classes="opal primary" Content="Apply" Click="ApplyClicked"/>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </views:DialogChrome>
+</Window>

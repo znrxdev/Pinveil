@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Pinveil.Views" x:Class="Pinveil.Views.ChoiceDialog" Icon="/Assets/pinveil.ico" Classes="opalDialog"
+        Width="470" SizeToContent="Height" CanResize="False" CanMinimize="False" ShowInTaskbar="False"
+        SystemDecorations="None" TransparencyLevelHint="Transparent"
+        Topmost="True" WindowStartupLocation="CenterOwner">
+  <views:DialogChrome>
+    <Grid RowDefinitions="*,Auto" RowSpacing="20" Margin="{StaticResource OpalDialogInset}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12">
+          <Border x:Name="Warning" HorizontalAlignment="Left" Width="38" Height="38" CornerRadius="10"
+                  Background="#54773E50" BorderBrush="#7FB57683" BorderThickness="1">
+            <PathIcon Data="{StaticResource IconWarning}" Foreground="#F3BFCA" Width="19" Height="19"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="Heading" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="MessageText" Foreground="{StaticResource OpalMuted}" TextWrapping="Wrap"/>
+        </StackPanel>
+      </ScrollViewer>
+      <WrapPanel x:Name="Actions" Grid.Row="1" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8"/>
+    </Grid>
+  </views:DialogChrome>
+</Window>

@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pinveil.ViewModels"
+             x:Class="Pinveil.Views.NoteCard" x:DataType="vm:NoteViewModel">
+  <!-- Una tarjeta es un UserControl reutilizable. Su DataContext es una nota;
+       los bindings TwoWay comunican la edición al ViewModel sin eventos manuales. -->
+  <ThemeVariantScope RequestedThemeVariant="Light">
+  <Border Background="{Binding Color}" CornerRadius="14" Padding="18,14"
+          Width="330" Height="316" BoxShadow="0 8 24 0 #38000000">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="9">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding KindLabel}" FontSize="10" LetterSpacing="1.6"
+                   FontWeight="Bold" Foreground="#56665E" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Panel Width="{StaticResource OpalActionSize}" Height="{StaticResource OpalActionSize}">
+            <Border x:Name="SaveHalo" Width="58" Height="52" Margin="-13,-10" Opacity="0" IsHitTestVisible="False"/>
+            <Button Classes="opal noteAction saveAction" Command="{Binding SaveCommand}"
+                    ToolTip.Tip="{Binding SaveHint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="Save note">
+              <PathIcon Data="{StaticResource IconSave}" Width="17" Height="17"/>
+            </Button>
+          </Panel>
+          <Button Classes="opal noteAction" Command="{Binding VisibilityCommand}"
+                  ToolTip.Tip="{Binding VisibilityHint}" AutomationProperties.Name="{Binding VisibilityHint}">
+            <Panel>
+              <PathIcon Data="{StaticResource IconEyeOff}" Width="17" Height="17" IsVisible="{Binding !IsHidden}"/>
+              <PathIcon Data="{StaticResource IconEye}" Width="17" Height="17" IsVisible="{Binding IsHidden}"/>
+            </Panel>
+          </Button>
+          <Button Classes="opal noteAction deleteAction" Command="{Binding DeleteCommand}"
+                  ToolTip.Tip="{Binding DeleteHint}" AutomationProperties.Name="{Binding DeleteHint}">
+            <PathIcon Data="{StaticResource IconTrash}" Width="17" Height="17"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <TextBox Grid.Row="1" Classes="paper" Text="{Binding Title, Mode=TwoWay}"
+               FontSize="20" FontWeight="SemiBold" Watermark="Untitled" AutomationProperties.Name="Note title"/>
+      <TextBox Grid.Row="2" Classes="paper" IsVisible="{Binding IsText}"
+               Text="{Binding Content, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap"
+               Watermark="Write something…" VerticalContentAlignment="Top" AutomationProperties.Name="Note content"/>
+      <ScrollViewer Grid.Row="2" IsVisible="{Binding IsTasks}" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Tasks}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TaskViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3" Margin="0,2">
+                <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay}" AutomationProperties.Name="Task completed"
+                          Foreground="#25332F" VerticalAlignment="Center"/>
+                <Grid Grid.Column="1" Classes="taskEditor">
+                  <TextBlock Text="{Binding Text}" TextDecorations="Strikethrough" Foreground="#56665E"
+                             IsVisible="{Binding IsCompleted}" Margin="4,6" VerticalAlignment="Center"
+                             IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                  <TextBox Classes="paper task" Classes.completed="{Binding IsCompleted}"
+                           Text="{Binding Text, Mode=TwoWay}" Watermark="Task" AutomationProperties.Name="Task text"/>
+                </Grid>
+                <Button Grid.Column="2" Classes="paper" Command="{Binding RemoveCommand}"
+                        ToolTip.Tip="Remove task" AutomationProperties.Name="Remove task">
+                  <PathIcon Data="{StaticResource IconMinus}" Width="10" Height="10" Foreground="{StaticResource PaperInk}"/>
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <Grid Grid.Row="3" IsVisible="{Binding IsTasks}" ColumnDefinitions="*,Auto">
+        <Button Classes="paper" Content="+ Add task" Command="{Binding AddTaskCommand}" HorizontalAlignment="Left"
+                ToolTip.Tip="Add a task to this checklist" AutomationProperties.Name="Add task"/>
+        <TextBlock Grid.Column="1" Text="{Binding TaskProgress}" Foreground="#56665E" VerticalAlignment="Center"/>
+      </Grid>
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <Button Classes="swatch" Background="#F9E5A6" Command="{Binding ColorCommand}" CommandParameter="#F9E5A6" ToolTip.Tip="Honey" AutomationProperties.Name="Honey color"/>
+          <Button Classes="swatch" Background="#D9EDD6" Command="{Binding ColorCommand}" CommandParameter="#D9EDD6" ToolTip.Tip="Sage" AutomationProperties.Name="Sage color"/>
+          <Button Classes="swatch" Background="#D8E5FC" Command="{Binding ColorCommand}" CommandParameter="#D8E5FC" ToolTip.Tip="Sky" AutomationProperties.Name="Sky color"/>
+          <Button Classes="swatch" Background="#F7D9E4" Command="{Binding ColorCommand}" CommandParameter="#F7D9E4" ToolTip.Tip="Rose" AutomationProperties.Name="Rose color"/>
+          <Button Classes="swatch" Background="#E6DDF6" Command="{Binding ColorCommand}" CommandParameter="#E6DDF6" ToolTip.Tip="Lilac" AutomationProperties.Name="Lilac color"/>
+          <Button Classes="swatch" Background="#F5D6B8" Command="{Binding ColorCommand}" CommandParameter="#F5D6B8" ToolTip.Tip="Peach" AutomationProperties.Name="Peach color"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding StateLabel}" FontSize="11" Foreground="#56665E" VerticalAlignment="Center"/>
+      </Grid>
+    </Grid>
+  </Border>
+  </ThemeVariantScope>
+</UserControl>
