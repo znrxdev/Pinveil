@@ -62,6 +62,30 @@ public sealed class StorageTests : IDisposable
         Assert.Contains("missing", recovery.Warning);
     }
 
+    [Fact]
+    public void SameJsonCanBeTransferredBetweenIsolatedDirectories()
+    {
+        var source = new JsonStore(_directory);
+        var now = DateTimeOffset.UtcNow;
+        var note = new Note(Guid.NewGuid(), "Sample", "Local content", NoteKind.Text,
+            NoteColors.Palette[0], now, now, false, []);
+        var preferences = Preferences.Default with { AnimationMode = AnimationMode.Smooth };
+        source.Write(new(1, [note], preferences));
+        var original = File.ReadAllBytes(PathToData);
+
+        var destination = Path.Combine(_directory, "other-channel");
+        Directory.CreateDirectory(destination);
+        File.Copy(PathToData, Path.Combine(destination, "pinveil.json"));
+        var repository = new NoteRepository(new JsonStore(destination));
+        Assert.Equal(note.Id, Assert.Single(repository.Data.Notes).Id);
+        Assert.Equal(preferences, repository.Data.Preferences);
+        repository.Delete(note.Id);
+
+        Assert.Empty(new JsonStore(destination).Load().Notes);
+        Assert.Equal(original, File.ReadAllBytes(PathToData));
+        Assert.Single(source.Load().Notes);
+    }
+
     [Theory]
     [InlineData(true, AnimationMode.Balanced, true, 11)]
     [InlineData(false, AnimationMode.Instant, false, 50)]

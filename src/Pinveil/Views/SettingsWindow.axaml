@@ -22,7 +22,7 @@
     <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#475E76"/>
   </Window.Resources>
   <views:DialogChrome>
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="PreferencesContent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Margin="{StaticResource OpalDialogInset}" Spacing="16">
         <TextBlock Text="Preferences" FontSize="28" FontWeight="SemiBold"/>
 

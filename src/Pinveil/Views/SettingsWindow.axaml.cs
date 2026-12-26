@@ -8,10 +8,11 @@ namespace Pinveil.Views;
 public partial class SettingsWindow : Window
 {
     private readonly SettingsViewModel _model;
-    private readonly Func<Preferences, string?> _apply;
+    private readonly Func<Preferences, Task<string?>> _apply;
+    private bool _applying;
     internal event Action<double>? BackgroundTransparencyChanged;
 
-    public SettingsWindow(SettingsViewModel model, Func<Preferences, string?> apply)
+    public SettingsWindow(SettingsViewModel model, Func<Preferences, Task<string?>> apply)
     {
         InitializeComponent();
         Classes.Set("animated", model.AnimationMode != AnimationMode.Instant);
@@ -20,6 +21,7 @@ public partial class SettingsWindow : Window
         DataContext = model;
         _model.PropertyChanged += OnPreferenceChanged;
         Closed += (_, _) => _model.PropertyChanged -= OnPreferenceChanged;
+        Closing += (_, e) => { if (_applying) e.Cancel = true; };
     }
 
     private void OnPreferenceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -28,9 +30,18 @@ public partial class SettingsWindow : Window
             BackgroundTransparencyChanged?.Invoke(_model.BackgroundTransparency);
     }
 
-    private void ApplyClicked(object? sender, RoutedEventArgs e)
+    private async void ApplyClicked(object? sender, RoutedEventArgs e)
     {
-        var error = _apply(_model.Snapshot());
+        if (_applying) return;
+        _applying = true;
+        PreferencesContent.IsEnabled = false;
+        string? error;
+        try { error = await _apply(_model.Snapshot()); }
+        finally
+        {
+            _applying = false;
+            PreferencesContent.IsEnabled = true;
+        }
         if (error is null) Close();
         else _model.Error = error;
     }

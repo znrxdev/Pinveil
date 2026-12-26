@@ -23,6 +23,8 @@ public partial class App : Application
     private IClassicDesktopStyleApplicationLifetime? _desktop;
     private bool _hotkeyRegistered;
     private bool _exiting;
+    private bool _openingSettings;
+    private bool _preferencesOperationPending;
     private string _hotkeyWarning = "";
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -33,7 +35,7 @@ public partial class App : Application
         {
             _desktop = desktop;
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Pinveil");
+            var directory = WindowsPackage.DataDirectory;
             _model = new(new NoteRepository(new JsonStore(directory)));
             _board = new BoardWindow(_model);
             _board.SettingsRequested += OpenSettings;
@@ -52,7 +54,7 @@ public partial class App : Application
             }
 
             if (_hotkeyWarning.Length != 0) _model.Message = JoinMessages(_model.Message, _hotkeyWarning);
-            if (desktop.Args?.Contains("--background") != true || _model.HasMessage)
+            if ((desktop.Args?.Contains("--background") != true && !WindowsPackage.IsStartupActivation()) || _model.HasMessage)
                 Avalonia.Threading.Dispatcher.UIThread.Post(_board.RequestShow);
         }
 
@@ -85,11 +87,29 @@ public partial class App : Application
 
     private async void OpenSettings()
     {
-        var settings = new SettingsViewModel(_model!.Preferences) { Error = _hotkeyWarning };
-        await _board!.ShowSettings(new SettingsWindow(settings, ApplyPreferences));
+        if (_openingSettings) return;
+        _openingSettings = true;
+        try
+        {
+            var preferences = _model!.Preferences;
+            var warning = _hotkeyWarning;
+            try
+            {
+                _preferencesOperationPending = true;
+                preferences = preferences with { StartWithWindows = await WindowsStartup.GetEnabledAsync(preferences.StartWithWindows) };
+            }
+            catch (Exception error) when (IsPreferenceError(error))
+            {
+                warning = JoinMessages(warning, error.Message);
+            }
+            finally { _preferencesOperationPending = false; }
+            var settings = new SettingsViewModel(preferences) { Error = warning };
+            await _board!.ShowSettings(new SettingsWindow(settings, next => ApplyPreferences(next, preferences.StartWithWindows)));
+        }
+        finally { _openingSettings = false; }
     }
 
-    private string? ApplyPreferences(Preferences next)
+    private async Task<string?> ApplyPreferences(Preferences next, bool previousStartup)
     {
         var previous = _model!.Preferences;
         var wasRegistered = _hotkeyRegistered;
@@ -97,10 +117,15 @@ public partial class App : Application
         if (_hotkey is null) return "The Windows shortcut service is unavailable. Restart Pinveil.";
         if (!_hotkey.TryRegister(next.Hotkey, out var error)) return error;
 
+        var startupChanged = false;
+        _preferencesOperationPending = true;
         try
         {
-            if (previous.StartWithWindows != next.StartWithWindows)
-                WindowsStartup.SetEnabled(next.StartWithWindows);
+            if (previousStartup != next.StartWithWindows)
+            {
+                await WindowsStartup.SetEnabledAsync(next.StartWithWindows);
+                startupChanged = true;
+            }
             _model.SavePreferences(next);
             _board!.UpdateAppearance();
             _hotkeyRegistered = true;
@@ -108,8 +133,7 @@ public partial class App : Application
             _hotkeyWarning = "";
             return null;
         }
-        catch (Exception failure) when (JsonStore.IsStorageError(failure) ||
-            failure is System.Security.SecurityException)
+        catch (Exception failure) when (IsPreferenceError(failure))
         {
             var message = failure.Message;
             // Revertir los efectos externos si no se pudo guardar la preferencia.
@@ -126,19 +150,22 @@ public partial class App : Application
             else _hotkey.Clear();
             try
             {
-                if (previous.StartWithWindows != next.StartWithWindows)
-                    WindowsStartup.SetEnabled(previous.StartWithWindows);
+                if (startupChanged)
+                    await WindowsStartup.SetEnabledAsync(previousStartup);
             }
-            catch (Exception rollback) when (JsonStore.IsStorageError(rollback) ||
-                rollback is System.Security.SecurityException)
+            catch (Exception rollback) when (IsPreferenceError(rollback))
             { message = JoinMessages(message, rollback.Message); }
             return message;
         }
+        finally { _preferencesOperationPending = false; }
     }
+
+    private static bool IsPreferenceError(Exception error) => JsonStore.IsStorageError(error) ||
+        error is System.Security.SecurityException or System.Runtime.InteropServices.COMException or InvalidOperationException;
 
     private async void Exit()
     {
-        if (_exiting) return;
+        if (_exiting || _preferencesOperationPending) return;
         _exiting = true;
         try
         {

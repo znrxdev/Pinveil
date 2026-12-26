@@ -1,4 +1,4 @@
-# Pinveil v0.1.0
+# Pinveil v0.1.1
 
 > Your thoughts, one shortcut away.
 
@@ -14,15 +14,15 @@ Pinveil is an open-source Windows app for sticky notes and checklists. Press **C
 - Explicit saving. Hide and restore notes without losing pending edits during the session.
 - A configurable global shortcut, three animation modes, and optional startup with Windows.
 - Adjustable board background transparency and optional visual effects for saving and deleting notes.
-- Local JSON storage with backup recovery. Data stays in `%LocalAppData%\Pinveil\`. Pinveil works offline.
+- Local JSON storage with backup recovery. Pinveil works offline. The portable edition stores data in `%LocalAppData%\Pinveil\`; the MSIX edition uses its own package-local folder.
 
 ## Install and run
 
-1. [Build the Windows x64 portable ZIP](#build-the-portable-release) and extract it into a folder you can keep.
+1. Download the Windows x64 portable ZIP from [GitHub Releases](https://github.com/znrxdev/Pinveil/releases) or [build it from source](#build-the-portable-release), then extract it into a folder you can keep.
 2. Run `Pinveil.exe` from the extracted folder. The distribution includes the .NET runtime.
 3. To quit, choose **Exit Pinveil** from the notification-area menu. If any notes have pending edits, choose whether to save or discard them.
 
-The target platforms are Windows 10 and Windows 11 x64. If you move the portable folder, toggle **Start with Windows** off and on from Settings to update the registered path.
+The target platforms are Windows 10 (build 17763 or later) and Windows 11 x64, using Windows versions supported by .NET 10. Local validation was performed on Windows 11 x64. If you move the portable folder, toggle **Start with Windows** off and on from Settings to update the registered path. The MSIX edition uses Windows StartupTask and honors the Startup apps settings in Windows.
 
 In Settings, **Balanced** is the default animation mode. Choose **Instant** to show and hide the board immediately, or **Smooth** to let the Avalonia compositor animate the board at the pace available on your system. Changes apply as soon as you click **Apply**.
 
@@ -50,17 +50,24 @@ pwsh -File ./scripts/Publish-Windows.ps1
 
 The script builds a self-contained Release for Windows x64 and writes these files under the repository root.
 
-- Executable and bundled dependencies in `artifacts/Pinveil-0.1.0-win-x64/`.
-- ZIP at `artifacts/Pinveil-0.1.0-win-x64.zip`.
+- Executable and bundled dependencies in `artifacts/Pinveil-0.1.1-win-x64/`.
+- ZIP at `artifacts/Pinveil-0.1.1-win-x64.zip`.
 
 Use `-OutputDirectory artifacts/portable` to build into a separate folder while another portable copy is running.
 
-After review, the ZIP is the asset to attach to the matching GitHub Release. To open the board from another app, first launch the ZIP's extracted copy and close other running Pinveil instances.
+The ZIP is the asset for the matching GitHub Release. To open the board from another app, first launch the extracted executable and close other running Pinveil instances.
+
+## Microsoft Store
+
+The MSIX package uses the same application code and JSON format. Store submission is being prepared. See the [packaging and validation guide](docs/MICROSOFT-STORE.md) for package identity, startup behavior and data migration.
+
+Read the [privacy policy](PRIVACY.md) and [changelog](CHANGELOG.md).
 
 ## Learn the code
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Code walkthrough and breakpoints](docs/LEARNING.md)
+- [Performance and memory audit](docs/PERFORMANCE.md)
 
 ## License
 
