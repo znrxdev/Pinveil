@@ -98,4 +98,10 @@
   <Style Selector="Grid.taskEditor:focus-within > TextBlock">
     <Setter Property="Opacity" Value="0" />
   </Style>
+  <!-- Fluent presenta la barra auto-ocultable encima del contenido. En las
+       checklists dejamos que la columna Auto reserve su sitio sin cambiar
+       la apariencia fina ni la expansión normal de la barra. -->
+  <Style Selector="ScrollViewer.checklistScroll /template/ ScrollContentPresenter#PART_ContentPresenter">
+    <Setter Property="Grid.ColumnSpan" Value="1" />
+  </Style>
 </Styles>

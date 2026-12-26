@@ -62,7 +62,7 @@
         </Border>
       </StackPanel>
       <ScrollViewer Grid.Row="2" x:Name="NotesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-        <ItemsControl x:Name="NotesItems" HorizontalAlignment="Center">
+        <ItemsControl x:Name="NotesItems">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
@@ -80,6 +80,8 @@
         <TextBlock Text="{Binding EmptyHeading}" FontSize="25" FontWeight="SemiBold" TextAlignment="Center"/>
         <TextBlock Text="{Binding EmptyDetail}" Foreground="#D1DDD3" TextWrapping="Wrap" TextAlignment="Center"/>
       </StackPanel>
+      <Panel x:Name="NoteExits" Grid.Row="2" ClipToBounds="True" IsHitTestVisible="False"
+             AutomationProperties.AccessibilityView="Raw"/>
       <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="4,16,4,0">
         <TextBlock Text="{x:Static app:App.VersionLabel}" Foreground="#B3C0B7" FontSize="10" LetterSpacing="1.4"/>
         <TextBlock Grid.Column="1" Foreground="#D1DDD3" FontSize="12">

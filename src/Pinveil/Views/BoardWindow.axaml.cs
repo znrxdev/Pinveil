@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using Pinveil.Infrastructure;
 using Pinveil.Models;
 using Pinveil.ViewModels;
@@ -36,7 +35,7 @@ public partial class BoardWindow : Window
         _model = model;
         // DataContext es la fuente de los bindings compilados del AXAML.
         DataContext = model;
-        _cardVisibility = new CardVisibilityTransition(NotesItems, NotesScroll, EmptyBoard);
+        _cardVisibility = new CardVisibilityTransition(NotesItems, NotesScroll, EmptyBoard, NoteExits);
         _cardVisibility.Settle(_model.DisplayedNotes);
         _model.DisplayChanged += OnDisplayChanged;
         _timer.Tick += Animate;
@@ -130,7 +129,7 @@ public partial class BoardWindow : Window
         var viewport = new Rect(NotesScroll.Bounds.Size);
         // También en un tablero no virtualizado solo respiran las tarjetas
         // visibles. Se comprueba al cambiar el layout o el scroll, no por frame.
-        foreach (var card in NotesItems.GetVisualDescendants().OfType<NoteCard>())
+        foreach (var card in _cardVisibility.Cards())
         {
             var visible = allow && card.IsHitTestVisible && card.TranslatePoint(default, NotesScroll) is { } origin &&
                 viewport.Intersects(new Rect(origin, card.Bounds.Size));
@@ -154,7 +153,7 @@ public partial class BoardWindow : Window
     private IEnumerable<CardPlacement> VisibleCards()
     {
         var viewport = new Rect(NotesScroll.Bounds.Size);
-        foreach (var card in NotesItems.GetVisualDescendants().OfType<NoteCard>())
+        foreach (var card in _cardVisibility.Cards())
         {
             var origin = card.TranslatePoint(default, NotesScroll);
             if (origin is null || !viewport.Intersects(new Rect(origin.Value, card.Bounds.Size))) continue;

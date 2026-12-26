@@ -37,7 +37,8 @@
       <TextBox Grid.Row="2" Classes="paper" IsVisible="{Binding IsText}"
                Text="{Binding Content, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap"
                Watermark="Write something…" VerticalContentAlignment="Top" AutomationProperties.Name="Note content"/>
-      <ScrollViewer Grid.Row="2" IsVisible="{Binding IsTasks}" VerticalScrollBarVisibility="Auto">
+      <ScrollViewer x:Name="TasksScroll" Classes="checklistScroll" Grid.Row="2"
+                    IsVisible="{Binding IsTasks}" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
         <ItemsControl ItemsSource="{Binding Tasks}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:TaskViewModel">

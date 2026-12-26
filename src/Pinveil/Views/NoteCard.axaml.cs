@@ -61,8 +61,8 @@ public partial class NoteCard : UserControl
     private void UpdateGlow()
     {
         if (!_allowGlow || _note?.IsDirty != true) { StopGlow(); return; }
-        // El ViewModel puede notificar IsDirty mientras sigue siendo true.
-        // Un visual ya activo conserva su fase aunque continúe la edición.
+        // Una revisión de visibilidad puede comprobar varias veces una nota
+        // modificada. El visual activo conserva su fase mientras se edita.
         if (_glow is not null || ElementComposition.GetElementVisual(SaveHalo) is not { } visual) return;
         _glow = visual;
         TintGlow();

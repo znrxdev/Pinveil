@@ -73,12 +73,12 @@ internal sealed class SmoothBoardAnimation
     }
 
     internal static void AnimateVector(CompositionVisual visual, string property, Vector3D? from, Vector3D to,
-        int delay = 0, int duration = DurationMs)
+        int delay = 0, int duration = DurationMs, Easing? easing = null)
     {
         var animation = visual.Compositor.CreateVector3DKeyFrameAnimation();
         Configure(animation, delay, duration);
         if (from is { } start) animation.InsertKeyFrame(0, start);
-        animation.InsertKeyFrame(1, to, CardEasing);
+        animation.InsertKeyFrame(1, to, easing ?? CardEasing);
         visual.StartAnimation(property, animation);
     }
 

@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Rendering.Composition;
 using Avalonia.Styling;
-using Avalonia.VisualTree;
 using Pinveil.Models;
 using Pinveil.ViewModels;
 
@@ -15,20 +16,22 @@ internal sealed class CardVisibilityTransition
 {
     private const int ExitDuration = 145;
     private const int MoveDuration = 185;
+    private static readonly Easing ReflowEasing = new SineEaseInOut();
     private readonly ItemsControl _items;
     private readonly ScrollViewer _viewport;
     private readonly Control _empty;
+    private readonly Panel _exitLayer;
     private readonly ObservableCollection<NoteViewModel> _presented = [];
     private readonly List<(NoteCard Card, CompositionVisual? Visual)> _moving = [];
     private CancellationTokenSource? _transition;
     private NoteCard? _outgoing;
-    private CompositionVisual? _singularity;
 
-    public CardVisibilityTransition(ItemsControl items, ScrollViewer viewport, Control empty)
+    public CardVisibilityTransition(ItemsControl items, ScrollViewer viewport, Control empty, Panel exitLayer)
     {
         _items = items;
         _viewport = viewport;
         _empty = empty;
+        _exitLayer = exitLayer;
         _items.ItemsSource = _presented;
     }
 
@@ -39,6 +42,8 @@ internal sealed class CardVisibilityTransition
             _transition = null;
             transition.Cancel();
         }
+        if (ElementComposition.GetElementChildVisual(_exitLayer) is not null)
+            ElementComposition.SetElementChildVisual(_exitLayer, null);
         Sync(target);
         ResetVisuals();
     }
@@ -46,8 +51,8 @@ internal sealed class CardVisibilityTransition
     public async Task UpdateAsync(IReadOnlyList<NoteViewModel> target, CardRemoval? removal,
         AnimationMode mode, bool specialAnimations, Action moveFocus, Action updateLayout)
     {
-        // El ViewModel ya confirmó el cambio. La colección de esta vista solo
-        // retiene la tarjeta lo suficiente para reproducir su salida.
+        // El ViewModel ya confirmó el cambio. La salida especial usa un
+        // visual independiente; las salidas convencionales retienen la tarjeta.
         if (_transition is not null || removal is not { } outgoing || mode == AnimationMode.Instant ||
             Cards().FirstOrDefault(card => card.DataContext == outgoing.Note && IsInViewport(card)) is not { } card)
         {
@@ -63,9 +68,9 @@ internal sealed class CardVisibilityTransition
         if (card.IsKeyboardFocusWithin) moveFocus();
         try
         {
-            if (specialAnimations && outgoing.Reason == CardRemovalReason.Deletion)
-                await ImplodeAsync(card, token);
-            else
+            var implosion = specialAnimations && outgoing.Reason == CardRemovalReason.Deletion
+                ? SingularityEffect.TryPlayAsync(card, _exitLayer, token) : null;
+            if (implosion is null)
             {
                 var drift = new Vector(0, outgoing.Reason == CardRemovalReason.Deletion || outgoing.Note.IsHidden ? 12 : -10);
                 await AnimateAsync([new Motion(card, default, drift, 0.92, 0)], ExitDuration, mode, token);
@@ -73,9 +78,9 @@ internal sealed class CardVisibilityTransition
             token.ThrowIfCancellationRequested();
 
             // FLIP: se mide cada posición antes y después de retirar la tarjeta.
-            // Las demás ya tienen su layout final y se desplazan con transforms.
+            // La implosión continúa en su capa, sin depender del nuevo layout.
             var before = Positions();
-            Sync(target);
+            Sync(target, showEmpty: implosion is null);
             ResetVisuals();
             updateLayout();
             var viewport = new Rect(_viewport.Bounds.Size);
@@ -85,7 +90,14 @@ internal sealed class CardVisibilityTransition
                      viewport.Intersects(new Rect(entry.Value, entry.Key.Bounds.Size))))
                 .Select(entry => new Motion(entry.Key, before[entry.Key] - entry.Value, default, 1, 1))
                 .ToArray();
-            await AnimateAsync(reflow, MoveDuration, mode, token);
+            // Se mantiene el primer fotograma del FLIP hasta la fase de
+            // contracción acelerada. El desplazamiento entra gradualmente
+            // mientras la nota saliente se hace pequeña, sin tapar el efecto.
+            var delay = implosion is null ? 0 : SingularityEffect.ReflowStart;
+            var duration = implosion is null ? MoveDuration : SingularityEffect.Duration - delay;
+            var reflowTask = AnimateAsync(reflow, duration, mode, token, delay, ReflowEasing);
+            if (implosion is not null) await Task.WhenAll(implosion, reflowTask);
+            else await reflowTask;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         finally
@@ -99,7 +111,7 @@ internal sealed class CardVisibilityTransition
         }
     }
 
-    private void Sync(IReadOnlyList<NoteViewModel> target)
+    private void Sync(IReadOnlyList<NoteViewModel> target, bool showEmpty = true)
     {
         var retained = target.ToHashSet();
         for (var index = _presented.Count - 1; index >= 0; index--)
@@ -111,10 +123,20 @@ internal sealed class CardVisibilityTransition
             if (existing >= 0) _presented.Move(existing, index);
             else _presented.Insert(index, target[index]);
         }
-        _empty.IsVisible = _presented.Count == 0;
+        _empty.IsVisible = showEmpty && _presented.Count == 0;
     }
 
-    private IEnumerable<NoteCard> Cards() => _items.GetVisualDescendants().OfType<NoteCard>();
+    internal IEnumerable<NoteCard> Cards()
+    {
+        // ItemsControl conoce sus contenedores realizados. Recorrer todos los
+        // descendientes de cada tarjeta incluiría sus editores, iconos y tareas
+        // aunque solo necesitáramos la tarjeta raíz para medir o animar.
+        foreach (var container in _items.GetRealizedContainers())
+        {
+            if (container is ContentPresenter { Child: NoteCard card }) yield return card;
+            else if (container is NoteCard directCard) yield return directCard;
+        }
+    }
 
     private bool IsInViewport(NoteCard card) =>
         card.TranslatePoint(default, _viewport) is { } origin &&
@@ -124,29 +146,20 @@ internal sealed class CardVisibilityTransition
         Cards().Select(card => (Card: card, Position: card.TranslatePoint(default, _viewport)))
             .Where(entry => entry.Position.HasValue).ToDictionary(entry => entry.Card, entry => entry.Position!.Value);
 
-    private Task AnimateAsync(Motion[] motions, int duration, AnimationMode mode, CancellationToken token)
+    private Task AnimateAsync(Motion[] motions, int duration, AnimationMode mode, CancellationToken token,
+        int delay = 0, Easing? easing = null)
     {
         if (motions.Length == 0) return Task.CompletedTask;
+        easing ??= SmoothBoardAnimation.CardEasing;
         var visuals = motions.Select(motion => ElementComposition.GetElementVisual(motion.Card)).ToArray();
         if (mode == AnimationMode.Smooth && visuals.All(visual => visual is not null))
-            return AnimateCompositionAsync(motions, visuals, duration, token);
+            return AnimateCompositionAsync(motions, visuals, duration, token, delay, easing);
 
-        return Task.WhenAll(motions.Select(motion => AnimateBalancedAsync(motion, duration, token)));
-    }
-
-    private Task ImplodeAsync(NoteCard card, CancellationToken token)
-    {
-        var visual = ElementComposition.GetElementVisual(card);
-        _moving.Add((card, visual));
-        if (visual is null) return SingularityEffect.AnimateFallbackAsync(card, token);
-
-        _singularity = visual;
-        return RunCompositionAsync(visual.Compositor, () => SingularityEffect.Start(visual, card.Bounds.Size),
-            SingularityEffect.Duration, token);
+        return Task.WhenAll(motions.Select(motion => AnimateBalancedAsync(motion, duration, token, delay, easing)));
     }
 
     private Task AnimateCompositionAsync(Motion[] motions, CompositionVisual?[] visuals, int duration,
-        CancellationToken token)
+        CancellationToken token, int delay, Easing easing)
     {
         return RunCompositionAsync(visuals[0]!.Compositor, () =>
         {
@@ -159,7 +172,8 @@ internal sealed class CardVisibilityTransition
                 var bounds = card.Bounds;
                 var from = new Vector3D(bounds.X + motion.From.X, bounds.Y + motion.From.Y, 0);
                 var to = new Vector3D(bounds.X + motion.To.X, bounds.Y + motion.To.Y, 0);
-                SmoothBoardAnimation.AnimateVector(visual, nameof(CompositionVisual.Offset), from, to, duration: duration);
+                SmoothBoardAnimation.AnimateVector(visual, nameof(CompositionVisual.Offset), from, to,
+                    delay, duration, easing);
                 if (motion.Scale != 1)
                 {
                     visual.CenterPoint = new Vector3D(bounds.Width / 2, bounds.Height / 2, 0);
@@ -169,7 +183,7 @@ internal sealed class CardVisibilityTransition
                         SmoothBoardAnimation.CardEasing, duration);
                 }
             }
-        }, duration, token);
+        }, duration + delay, token);
     }
 
     private static Task RunCompositionAsync(Compositor compositor, Action configure, int duration, CancellationToken token)
@@ -184,9 +198,12 @@ internal sealed class CardVisibilityTransition
         return SmoothBoardAnimation.WaitForCompletionAsync(firstFrame.Task.Unwrap(), duration, token);
     }
 
-    private Task AnimateBalancedAsync(Motion motion, int duration, CancellationToken token)
+    private Task AnimateBalancedAsync(Motion motion, int duration, CancellationToken token, int delay, Easing easing)
     {
-        motion.Card.RenderTransform = new TransformGroup { Children = { new ScaleTransform(), new TranslateTransform() } };
+        motion.Card.RenderTransform = new TransformGroup
+        {
+            Children = { new ScaleTransform(), new TranslateTransform(motion.From.X, motion.From.Y) }
+        };
         _moving.Add((motion.Card, null));
         List<(AvaloniaProperty Property, double From, double To)> channels =
         [
@@ -209,8 +226,9 @@ internal sealed class CardVisibilityTransition
         var animation = new Animation
         {
             Duration = TimeSpan.FromMilliseconds(duration),
-            Easing = SmoothBoardAnimation.CardEasing,
-            FillMode = FillMode.Forward,
+            Delay = TimeSpan.FromMilliseconds(delay),
+            Easing = easing,
+            FillMode = FillMode.Both,
             Children = { first, last }
         };
         return animation.RunAsync(motion.Card, token);
@@ -218,12 +236,6 @@ internal sealed class CardVisibilityTransition
 
     private void ResetVisuals()
     {
-        if (_singularity is { IsDisposed: false } visualWithRotation)
-        {
-            visualWithRotation.RotationAngle = 1;
-            visualWithRotation.RotationAngle = 0;
-        }
-        _singularity = null;
         if (_outgoing is not null) _outgoing.IsHitTestVisible = true;
         _outgoing = null;
         foreach (var (card, visual) in _moving)

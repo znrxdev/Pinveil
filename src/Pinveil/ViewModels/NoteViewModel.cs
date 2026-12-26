@@ -11,6 +11,7 @@ public sealed class NoteViewModel : ObservableObject
     private string _content;
     private string _color;
     private bool _hidden;
+    private bool _isDirty;
     public Guid Id { get; }
     public NoteKind Kind { get; }
     public DateTimeOffset CreatedAt { get; }
@@ -39,12 +40,13 @@ public sealed class NoteViewModel : ObservableObject
         _content = note.Content;
         _color = note.Color;
         _hidden = note.IsHidden;
+        _isDirty = isNew;
         Tasks = new(_tasks);
         foreach (var task in note.Tasks) AddTask(task);
         SaveCommand = new(_ => save(this), _ => IsDirty);
         VisibilityCommand = new(_ => visibility(this));
         DeleteCommand = new(_ => delete(this));
-        AddTaskCommand = new(_ => { AddTask(new(Guid.NewGuid(), "", false)); Changed(); });
+        AddTaskCommand = new(_ => { AddTask(new(Guid.NewGuid(), "", false)); Changed(taskProgressChanged: true); });
         ColorCommand = new(value => { if (value is string color && Colors.Contains(color)) Color = color; });
     }
 
@@ -60,19 +62,37 @@ public sealed class NoteViewModel : ObservableObject
     public string StateLabel => IsDraft ? "Draft" : IsDirty ? "Unsaved changes" : "Saved";
     public string KindLabel => IsTasks ? "CHECKLIST" : "NOTE";
 
-    // La comparación se hace con una instantánea guardada, por lo que deshacer
-    // manualmente un cambio vuelve a deshabilitar Guardar.
-    public bool IsDirty => _saved is null || Title != _saved.Title || Content != _saved.Content ||
-        Color != _saved.Color || !Tasks.Select(t => t.Snapshot()).SequenceEqual(_saved.Tasks);
+    // Los bindings y el botón consultan esta propiedad muchas veces. Solo se
+    // recalcula al modificar el modelo editable o confirmar un guardado.
+    public bool IsDirty => _isDirty;
+
+    private bool HasPendingChanges()
+    {
+        if (_saved is null || Title != _saved.Title || Content != _saved.Content ||
+            Color != _saved.Color || _tasks.Count != _saved.Tasks.Length)
+            return true;
+
+        // Comparar directamente con las tareas guardadas evita crear una
+        // instantánea temporal por cada consulta. Conserva identidad y orden.
+        for (var index = 0; index < _tasks.Count; index++)
+        {
+            var current = _tasks[index];
+            var saved = _saved.Tasks[index];
+            if (current.Id != saved.Id || current.Text != saved.Text || current.IsCompleted != saved.IsCompleted)
+                return true;
+        }
+        return false;
+    }
 
     public Note Snapshot() => new(Id, Title, Content, Kind, Color, CreatedAt,
         DateTimeOffset.UtcNow, IsHidden, Tasks.Select(t => t.Snapshot()).ToArray());
 
     public void MarkSaved(Note snapshot)
     {
+        var wasDraft = IsDraft;
         _saved = snapshot;
-        Changed();
-        Notify(nameof(IsDraft));
+        Changed(draftChanged: wasDraft);
+        if (wasDraft) Notify(nameof(IsDraft));
     }
 
     public void SetHidden(bool value)
@@ -94,17 +114,26 @@ public sealed class NoteViewModel : ObservableObject
     {
         task.PropertyChanged -= OnTaskChanged;
         _tasks.Remove(task);
-        Changed();
+        Changed(taskProgressChanged: true);
     }
 
-    private void OnTaskChanged(object? sender, PropertyChangedEventArgs e) => Changed();
+    private void OnTaskChanged(object? sender, PropertyChangedEventArgs e) =>
+        Changed(taskProgressChanged: e.PropertyName == nameof(TaskViewModel.IsCompleted));
 
-    private void Changed()
+    private void Changed(bool taskProgressChanged = false, bool draftChanged = false)
     {
-        Notify(nameof(IsDirty));
-        Notify(nameof(SaveHint));
-        Notify(nameof(StateLabel));
-        Notify(nameof(TaskProgress));
-        SaveCommand.Refresh();
+        var dirty = HasPendingChanges();
+        var dirtyChanged = dirty != _isDirty;
+        _isDirty = dirty;
+        // El estado visual no cambia en cada pulsación si la nota ya estaba
+        // modificada. Se avisa solo cuando cambia el valor que consume la vista.
+        if (dirtyChanged)
+        {
+            Notify(nameof(IsDirty));
+            Notify(nameof(SaveHint));
+            SaveCommand.Refresh();
+        }
+        if (dirtyChanged || draftChanged) Notify(nameof(StateLabel));
+        if (taskProgressChanged) Notify(nameof(TaskProgress));
     }
 }

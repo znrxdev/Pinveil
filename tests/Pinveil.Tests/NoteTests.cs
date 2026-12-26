@@ -113,6 +113,47 @@ public sealed class NoteTests : IDisposable
     }
 
     [Fact]
+    public void DirtyStateAndTaskProgressNotifyOnlyWhenTheirValuesChange()
+    {
+        var board = new BoardViewModel(Repository());
+        board.Create(NoteKind.Tasks);
+        var note = Assert.Single(board.DisplayedNotes);
+        note.AddTaskCommand.Execute(null);
+        var task = Assert.Single(note.Tasks);
+        task.Text = "Original";
+        note.SaveCommand.Execute(null);
+
+        var properties = new List<string?>();
+        note.PropertyChanged += (_, e) => properties.Add(e.PropertyName);
+        var commandChanges = 0;
+        note.SaveCommand.CanExecuteChanged += (_, _) => commandChanges++;
+
+        task.Text = "Edit";
+        task.Text = "Another edit";
+        note.Title = "Changed title";
+        Assert.True(note.IsDirty);
+        Assert.Equal(1, properties.Count(p => p == nameof(NoteViewModel.IsDirty)));
+        Assert.DoesNotContain(nameof(NoteViewModel.TaskProgress), properties);
+        Assert.Equal(1, commandChanges);
+
+        task.IsCompleted = true;
+        Assert.Equal("1 / 1 done", note.TaskProgress);
+        Assert.Contains(nameof(NoteViewModel.TaskProgress), properties);
+        task.IsCompleted = false;
+        task.Text = "Original";
+        note.Title = "Checklist";
+        Assert.False(note.IsDirty);
+        Assert.False(note.SaveCommand.CanExecute(null));
+        Assert.Equal(2, commandChanges);
+
+        note.AddTaskCommand.Execute(null);
+        Assert.True(note.IsDirty);
+        note.Tasks[^1].RemoveCommand.Execute(null);
+        Assert.False(note.IsDirty);
+        Assert.Equal(4, commandChanges);
+    }
+
+    [Fact]
     public void FailedWritesKeepPendingChanges()
     {
         Directory.CreateDirectory(_directory);
